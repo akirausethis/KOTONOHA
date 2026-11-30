@@ -1,16 +1,14 @@
 import Link from "next/link";
 import {
-  ArrowRight,
   BookOpen,
   Compass,
-  GraduationCap,
   Languages,
   PenTool,
   Repeat,
-  ShieldCheck,
   Sparkles,
 } from "lucide-react";
-import { FujiSunHorizonArt, HankoSeal } from "@/components/JapaneseMotifs";
+import { HankoSeal } from "@/components/JapaneseMotifs";
+import { LandingHero } from "@/components/LandingHero";
 import { getDictionaryCoverageStats } from "@/lib/data/dictionary";
 
 export const dynamic = "force-dynamic";
@@ -86,122 +84,8 @@ export default async function LandingPage() {
       </header>
 
       <main id="main-content" className="w-full">
-        {/* Full-Bleed Kinetic Split Hero */}
-        <section className="relative w-full overflow-hidden border-b-2 border-[#141416]">
-          <div className="grid w-full lg:grid-cols-12">
-            {/* Left Content Zone */}
-            <div className="relative z-10 flex flex-col justify-center px-5 py-12 sm:px-10 lg:col-span-7 lg:py-16">
-              <div className="inline-flex w-fit items-center gap-2 rounded-full border-2 border-[#141416] bg-[#E2A428] px-3.5 py-1 text-xs font-black text-[#141416] shadow-[2px_2px_0_#141416]">
-                <ShieldCheck className="h-3.5 w-3.5" />
-                216.173 JMDICT · 13.108 KANJIDIC2 · FSRS-5
-              </div>
-
-              <h1 className="mt-6 text-4xl font-black tracking-tight text-[#141416] sm:text-5xl lg:text-6xl lg:leading-[1.08]">
-                Mulai dari huruf{" "}
-                <span className="font-jp-serif inline-flex h-12 w-12 items-center justify-center rounded-xl border-2 border-[#141416] bg-[#E03E2D] text-white shadow-[3px_3px_0_#141416] sm:h-16 sm:w-16">
-                  あ
-                </span>{" "}
-                pertamamu. Kuasai Bahasa Jepang.
-              </h1>
-
-              <p className="mt-5 max-w-2xl text-base font-medium leading-relaxed text-[#555049] sm:text-lg">
-                Platform pembelajaran Bahasa Jepang berbahasa Indonesia dengan kamus
-                nyata, penjadwalan memori <strong className="text-[#141416]">FSRS-5</strong>,
-                evaluasi pengucapan AI via mikrofon, latihan goresan KanjiVG, dan simulasi{" "}
-                <strong className="text-[#141416]">JLPT N5–N1</strong>.
-              </p>
-
-              <div className="mt-8 flex flex-wrap gap-3.5">
-                <Link
-                  href="/kana/hiragana"
-                  className="inline-flex items-center gap-2 rounded-xl border-2 border-[#141416] bg-[#E03E2D] px-6 py-3.5 text-sm font-black text-white shadow-[4px_4px_0_#141416] transition hover:-translate-y-0.5"
-                >
-                  Mulai dari Hiragana
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link
-                  href="/quiz"
-                  className="inline-flex items-center gap-2 rounded-xl border-2 border-[#141416] bg-[#141416] px-6 py-3.5 text-sm font-black text-white shadow-[4px_4px_0_#E2A428] transition hover:-translate-y-0.5"
-                >
-                  <Sparkles className="h-4 w-4 text-[#E2A428]" />
-                  Coba Kuis Adaptif
-                </Link>
-                <Link
-                  href="/assessment"
-                  className="inline-flex items-center gap-2 rounded-xl border-2 border-[#141416] bg-white px-6 py-3.5 text-sm font-bold text-[#141416] shadow-[4px_4px_0_#141416] transition hover:-translate-y-0.5"
-                >
-                  Tes Level Awal
-                </Link>
-              </div>
-            </div>
-
-            {/* Right Dynamic Neo-Japanese Showcase Panel (Slanted ZZZ-inspired block) */}
-            <div className="bg-sumi-stripe relative flex items-center justify-center overflow-hidden border-t-2 border-[#141416] px-6 py-12 lg:col-span-5 lg:border-t-0 lg:border-l-2">
-              {/* Slanted Vermilion Graphic Accent */}
-              <div
-                aria-hidden="true"
-                className="slant-badge-left absolute top-0 bottom-0 left-0 w-24 bg-[#E03E2D]"
-              />
-              <span
-                aria-hidden="true"
-                className="font-jp-serif pointer-events-none absolute -right-6 -bottom-10 text-[180px] font-black text-white/[0.06] select-none"
-              >
-                言葉
-              </span>
-
-              <div className="pop-card relative z-10 w-full max-w-md rounded-2xl p-6">
-                <div className="flex items-center justify-between border-b-2 border-[#141416] pb-3 text-xs">
-                  <span className="rounded bg-[#141416] px-2 py-0.5 font-black text-white">
-                    01 // SPESIMEN
-                  </span>
-                  <span className="rounded-full border border-[#141416] bg-[#E2A428] px-2.5 py-0.5 font-black text-[#141416]">
-                    JLPT N5
-                  </span>
-                </div>
-
-                <div className="mt-4 flex items-center justify-between rounded-xl border-2 border-[#141416] bg-[#FAF6EE] p-5">
-                  <div>
-                    <p className="font-jp-serif text-5xl font-black text-[#141416]">
-                      日本語
-                    </p>
-                    <p className="font-jp mt-2 text-sm font-bold text-[#E03E2D]">
-                      にほんご · <span className="font-sans text-[#141416]">nihongo</span>
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2.5">
-                    <span
-                      aria-hidden="true"
-                      className="font-jp-serif writing-vertical-rl text-xs font-bold tracking-widest text-[#555049]"
-                    >
-                      言葉の道
-                    </span>
-                    <HankoSeal text="学ぶ" size="lg" />
-                  </div>
-                </div>
-
-                <div className="mt-4 space-y-2 text-sm">
-                  <p className="font-black text-[#141416]">
-                    Makna: bahasa Jepang
-                  </p>
-                  <div className="rounded-xl border border-[#141416]/25 bg-[#FAF6EE] p-3 text-xs">
-                    <p className="font-jp font-bold text-[#141416]">
-                      毎日日本語の本を読みます。
-                    </p>
-                    <p className="mt-0.5 font-medium text-[#555049]">
-                      Setiap hari saya membaca buku bahasa Jepang.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="border-t-2 border-[#141416] bg-[#FFFDF9]/80 px-4 py-2">
-            <div className="mx-auto max-w-5xl opacity-90">
-              <FujiSunHorizonArt />
-            </div>
-          </div>
-        </section>
+        {/* Upgraded Interactive Neo-Japanese Hero */}
+        <LandingHero />
 
         {/* Full-Bleed ZZZ-Style Slanted Section 01: Verified Database */}
         <section className="bg-sumi-stripe w-full border-b-2 border-[#141416] text-white">
@@ -250,7 +134,7 @@ export default async function LandingPage() {
         </section>
 
         {/* Full-Bleed Section 02: Core Learning Pillars */}
-        <section className="w-full px-5 py-12 sm:px-8 lg:py-16">
+        <section className="w-full px-5 py-12 sm:px-10 lg:py-16">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div className="flex items-center gap-4">
               <span className="rounded-xl border-2 border-[#141416] bg-[#141416] px-3.5 py-2 text-2xl font-black text-[#E2A428] shadow-[3px_3px_0_#E03E2D]">
@@ -354,7 +238,7 @@ export default async function LandingPage() {
         </section>
       </main>
 
-      <footer className="w-full border-t-2 border-[#141416] bg-[#141416] px-5 py-8 text-xs text-white/75 sm:px-8">
+      <footer className="w-full border-t-2 border-[#141416] bg-[#141416] px-5 py-8 text-xs text-white/75 sm:px-10">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <HankoSeal text="言" size="sm" />
