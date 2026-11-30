@@ -1,0 +1,59 @@
+{
+  "dataset_version": "2026.04.14-kotonoha-1",
+  "kana": {
+    "discovered": 215,
+    "imported": 215,
+    "rejected": 0,
+    "duplicates": 0
+  },
+  "radicals": {
+    "discovered": 253,
+    "imported": 253
+  },
+  "kanji": {
+    "discovered": 13108,
+    "imported": 13108,
+    "rejected": 0,
+    "duplicates": 0,
+    "stroke_assets_matched": 6416,
+    "stroke_count_mismatches": 109,
+    "joyo_count": 2136,
+    "indonesian_curated_count": 199
+  },
+  "jlpt_classifications": {
+    "imported": 11095
+  },
+  "vocabulary": {
+    "discovered": 216173,
+    "imported": 216173,
+    "rejected": 0,
+    "duplicates": 0,
+    "missing_meanings": 0,
+    "common_words": 22580,
+    "indonesian_curated_words": 141,
+    "jlpt_breakdown": {
+      "Unclassified": 208326,
+      "N1": 3102,
+      "N5": 677,
+      "N4": 634,
+      "N3": 1677,
+      "N2": 1757
+    },
+    "embedded_tatoeba_examples": 25971
+  },
+  "tatoeba_jpn_ind": {
+    "discovered_links": 6266,
+    "matched_pairs": 6266
+  },
+  "grammar_curated_id": {
+    "total": 18,
+    "by_level": {
+      "N5": 6,
+      "N4": 4,
+      "N3": 3,
+      "N2": 3,
+      "N1": 2
+    }
+  },
+  "reading_passages_curated_id": 3
+}
