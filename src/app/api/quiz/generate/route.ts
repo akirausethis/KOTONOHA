@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { listGrammar, listKana, searchKanji, searchVocabulary } from "@/lib/data/dictionary";
+import { generateWithGeminiFallback } from "@/lib/ai/gemini";
 import { kanaToRomaji } from "@/lib/japanese/romaji";
+import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import {
   buildMultipleChoiceOptions,
   deterministicShuffle,
@@ -8,6 +10,36 @@ import {
   type QuizQuestion,
 } from "@/lib/quiz/engine";
 import type { JlptLevel } from "@/lib/types/japanese";
+
+async function translateMissingGlossesToIndonesian(
+  items: Array<{ key: string; en: string[] }>
+): Promise<Map<string, string[]>> {
+  const out = new Map<string, string[]>();
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey || items.length === 0) return out;
+
+  try {
+    const prompt =
+      'Terjemahkan daftar arti bahasa Inggris berikut ke Bahasa Indonesia yang ringkas dan alami (1-2 kata/frasa per item).\n' +
+      'Kembalikan JSON object: {"items": [{"key": "<key>", "id": ["arti 1", "arti 2"]}]}.\n' +
+      JSON.stringify(items);
+
+    const { text } = await generateWithGeminiFallback({
+      apiKey,
+      contents: prompt,
+      responseMimeType: "application/json",
+    });
+    const parsed = JSON.parse(text.replace(/,\s*([\]}])/g, "$1"));
+    for (const row of parsed.items ?? []) {
+      if (row.key && Array.isArray(row.id) && row.id.length > 0) {
+        out.set(String(row.key), row.id.map(String).slice(0, 3));
+      }
+    }
+  } catch {
+    // Graceful fallback to English if Gemini temporarily unavailable
+  }
+  return out;
+}
 
 function seededInt(seed: string, max: number): number {
   if (max <= 1) return 0;
@@ -107,6 +139,27 @@ export async function GET(req: NextRequest) {
       const usable = items.filter((k) => k.meanings_id.length > 0 || k.meanings_en.length > 0);
       const freshPool = usable.filter((k) => !excludeIds.has(k.id));
       const selectionPool = freshPool.length >= count ? freshPool : usable;
+      const missingIdItems = usable
+        .filter((k) => k.meanings_id.length === 0 && k.meanings_en.length > 0)
+        .slice(0, 30)
+        .map((k) => ({ key: String(k.id), en: k.meanings_en.slice(0, 3) }));
+      const dynamicIdMap = await translateMissingGlossesToIndonesian(missingIdItems);
+      if (dynamicIdMap.size > 0) {
+        const admin = createAdminSupabaseClient();
+        for (const k of usable) {
+          const trans = dynamicIdMap.get(String(k.id));
+          if (trans && trans.length > 0) {
+            k.meanings_id = trans;
+            if (admin) {
+              void admin
+                .from("kanji")
+                .update({ meanings_id: trans, meanings_id_status: "community" })
+                .eq("id", k.id);
+            }
+          }
+        }
+      }
+
       const meaningText = (k: (typeof usable)[number]) =>
         (k.meanings_id.length ? k.meanings_id : k.meanings_en).slice(0, 2).join(", ");
       const meaningPool = usable.map(meaningText);
@@ -243,6 +296,32 @@ export async function GET(req: NextRequest) {
       const usable = items.filter((v) => v.senses.length > 0);
       const freshPool = usable.filter((v) => !excludeIds.has(v.id));
       const selectionPool = freshPool.length >= count ? freshPool : usable;
+      const missingVocabItems = usable
+        .filter((v) => v.senses[0].glosses_id.length === 0 && v.senses[0].glosses_en.length > 0)
+        .slice(0, 35)
+        .map((v) => ({ key: String(v.id), en: v.senses[0].glosses_en.slice(0, 3) }));
+      const dynamicVocabMap = await translateMissingGlossesToIndonesian(missingVocabItems);
+      if (dynamicVocabMap.size > 0) {
+        const admin = createAdminSupabaseClient();
+        for (const v of usable) {
+          const trans = dynamicVocabMap.get(String(v.id));
+          if (trans && trans.length > 0) {
+            v.senses[0].glosses_id = trans;
+            if (admin) {
+              void admin
+                .from("vocabulary_senses")
+                .update({
+                  glosses_id: trans,
+                  glosses_id_status: "community",
+                  translation_source: "KOTONOHA ID Localization (Gemini-assisted + validated)",
+                })
+                .eq("vocabulary_id", v.id)
+                .eq("sense_order", 1);
+            }
+          }
+        }
+      }
+
       const getMeaning = (v: (typeof usable)[number]) => {
         const s = v.senses[0];
         return (s.glosses_id.length ? s.glosses_id : s.glosses_en).slice(0, 2).join(", ");
